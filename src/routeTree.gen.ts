@@ -10,13 +10,23 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AjustesRouteImport } from './routes/ajustes'
 import { Route as CapacidadRouteImport } from './routes/capacidad'
 import { Route as CartaPRouteImport } from './routes/carta-p'
 import { Route as GraficoRouteImport } from './routes/grafico'
+import { Route as HistorialRouteImport } from './routes/historial'
+import { Route as LotesRouteImport } from './routes/lotes'
+import { Route as PiezasRouteImport } from './routes/piezas'
+import { Route as PiezaCodigoRouteImport } from './routes/pieza.$codigo'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AjustesRoute = AjustesRouteImport.update({
+  id: '/ajustes',
+  path: '/ajustes',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CapacidadRoute = CapacidadRouteImport.update({
@@ -34,39 +44,107 @@ const GraficoRoute = GraficoRouteImport.update({
   path: '/grafico',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HistorialRoute = HistorialRouteImport.update({
+  id: '/historial',
+  path: '/historial',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LotesRoute = LotesRouteImport.update({
+  id: '/lotes',
+  path: '/lotes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PiezasRoute = PiezasRouteImport.update({
+  id: '/piezas',
+  path: '/piezas',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PiezaCodigoRoute = PiezaCodigoRouteImport.update({
+  id: '/pieza/$codigo',
+  path: '/pieza/$codigo',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/ajustes': typeof AjustesRoute
   '/capacidad': typeof CapacidadRoute
   '/carta-p': typeof CartaPRoute
   '/grafico': typeof GraficoRoute
+  '/historial': typeof HistorialRoute
+  '/lotes': typeof LotesRoute
+  '/piezas': typeof PiezasRoute
+  '/pieza/$codigo': typeof PiezaCodigoRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/ajustes': typeof AjustesRoute
   '/capacidad': typeof CapacidadRoute
   '/carta-p': typeof CartaPRoute
   '/grafico': typeof GraficoRoute
+  '/historial': typeof HistorialRoute
+  '/lotes': typeof LotesRoute
+  '/piezas': typeof PiezasRoute
+  '/pieza/$codigo': typeof PiezaCodigoRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/ajustes': typeof AjustesRoute
   '/capacidad': typeof CapacidadRoute
   '/carta-p': typeof CartaPRoute
   '/grafico': typeof GraficoRoute
+  '/historial': typeof HistorialRoute
+  '/lotes': typeof LotesRoute
+  '/piezas': typeof PiezasRoute
+  '/pieza/$codigo': typeof PiezaCodigoRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/capacidad' | '/carta-p' | '/grafico'
+  fullPaths:
+    | '/'
+    | '/ajustes'
+    | '/capacidad'
+    | '/carta-p'
+    | '/grafico'
+    | '/historial'
+    | '/lotes'
+    | '/piezas'
+    | '/pieza/$codigo'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/capacidad' | '/carta-p' | '/grafico'
-  id: '__root__' | '/' | '/capacidad' | '/carta-p' | '/grafico'
+  to:
+    | '/'
+    | '/ajustes'
+    | '/capacidad'
+    | '/carta-p'
+    | '/grafico'
+    | '/historial'
+    | '/lotes'
+    | '/piezas'
+    | '/pieza/$codigo'
+  id:
+    | '__root__'
+    | '/'
+    | '/ajustes'
+    | '/capacidad'
+    | '/carta-p'
+    | '/grafico'
+    | '/historial'
+    | '/lotes'
+    | '/piezas'
+    | '/pieza/$codigo'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AjustesRoute: typeof AjustesRoute
   CapacidadRoute: typeof CapacidadRoute
   CartaPRoute: typeof CartaPRoute
   GraficoRoute: typeof GraficoRoute
+  HistorialRoute: typeof HistorialRoute
+  LotesRoute: typeof LotesRoute
+  PiezasRoute: typeof PiezasRoute
+  PiezaCodigoRoute: typeof PiezaCodigoRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -76,6 +154,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ajustes': {
+      id: '/ajustes'
+      path: '/ajustes'
+      fullPath: '/ajustes'
+      preLoaderRoute: typeof AjustesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/capacidad': {
@@ -99,14 +184,47 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GraficoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/historial': {
+      id: '/historial'
+      path: '/historial'
+      fullPath: '/historial'
+      preLoaderRoute: typeof HistorialRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lotes': {
+      id: '/lotes'
+      path: '/lotes'
+      fullPath: '/lotes'
+      preLoaderRoute: typeof LotesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/piezas': {
+      id: '/piezas'
+      path: '/piezas'
+      fullPath: '/piezas'
+      preLoaderRoute: typeof PiezasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pieza/$codigo': {
+      id: '/pieza/$codigo'
+      path: '/pieza/$codigo'
+      fullPath: '/pieza/$codigo'
+      preLoaderRoute: typeof PiezaCodigoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AjustesRoute: AjustesRoute,
   CapacidadRoute: CapacidadRoute,
   CartaPRoute: CartaPRoute,
   GraficoRoute: GraficoRoute,
+  HistorialRoute: HistorialRoute,
+  LotesRoute: LotesRoute,
+  PiezasRoute: PiezasRoute,
+  PiezaCodigoRoute: PiezaCodigoRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
