@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Statistical engine lives in `src/engine` as pure TS (no DOM/IndexedDB) and runs in a Web Worker; keeps it testable and the UI responsive.
+- All persistence goes through `src/db/db.ts` (IndexedDB via idb), never localStorage; every change writes an immutable event.
+- App state is shared via `TallerProvider` in `__root`; data loads client-side only because IndexedDB is browser-only.
