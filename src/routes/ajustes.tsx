@@ -29,7 +29,7 @@ function Ajustes() {
           <form key={x.id} className="flex flex-wrap items-center gap-3 p-3" onSubmit={async (e) => {
             e.preventDefault();
             const n = Number(v[x.id].replace(",", "."));
-            if (!(n > 0)) return toast.error("La LSE tiene que ser mayor que 0");
+            if (!(n > 0)) { toast.error("La LSE tiene que ser mayor que 0"); return; }
             if (n === t.lse[x.id]) return;
             await t.cambiarLSE(x.id as TipoPiezaId, n);
             toast.success(`LSE de ${x.nombre.split(" (")[0]}: ${fmt(n, 1)} mbar`);
