@@ -172,6 +172,11 @@ export function TallerProvider({ children }: { children: ReactNode }) {
     avisar({ t: "cambio", codigos });
   }, [usuario, recargar, avisar]);
 
+  const cola = useRef<Promise<unknown>>(Promise.resolve());
+  const enCola = <T,>(f: () => Promise<T>) => { const r = cola.current.then(f, f); cola.current = r.catch(() => {}); return r; };
+  const undoRef = useRef<Op[]>([]); const redoRef = useRef<Op[]>([]);
+  undoRef.current = undo; redoRef.current = redo;
+
   const hacer = useCallback(async (op: Op) => {
     await ejecutar(op);
     setUndo((u) => [...u, op]);
@@ -198,18 +203,20 @@ export function TallerProvider({ children }: { children: ReactNode }) {
       await recargar(); avisar({ t: "cambio" });
       setUndo((u) => [...u, { kind: "loteCrear", lote: { ...l, id } as LoteProveedor }]); setRedo([]);
     },
-    deshacer: async () => {
-      const op = undo[undo.length - 1];
+    deshacer: () => enCola(async () => {
+      const op = undoRef.current[undoRef.current.length - 1];
       if (!op) return;
       await ejecutar(invertir(op), "Deshacer");
-      setUndo((u) => u.slice(0, -1)); setRedo((r) => [...r, op]);
-    },
-    rehacer: async () => {
-      const op = redo[redo.length - 1];
+      undoRef.current = undoRef.current.slice(0, -1); redoRef.current = [...redoRef.current, op];
+      setUndo(undoRef.current); setRedo(redoRef.current);
+    }),
+    rehacer: () => enCola(async () => {
+      const op = redoRef.current[redoRef.current.length - 1];
       if (!op) return;
       await ejecutar(op, "Rehacer");
-      setRedo((r) => r.slice(0, -1)); setUndo((u) => [...u, op]);
-    },
+      redoRef.current = redoRef.current.slice(0, -1); undoRef.current = [...undoRef.current, op];
+      setUndo(undoRef.current); setRedo(redoRef.current);
+    }),
     pasosDeshacer: undo.length,
     pasosRehacer: redo.length,
   };
