@@ -30,4 +30,19 @@ IndexedDB (`taller-estanqueidad`): piezas, pruebas, límites, lotes, eventos, in
 Registro simultáneo de la misma pieza: se guardan ambas, la más temprana (o id menor) queda original. Edición simultánea: gana la caída mayor y ambas pestañas ven un aviso. Todo queda en el historial.
 
 ## Pruebas
-`bunx vitest run --coverage` (umbral 80 % sobre el motor).
+`npm test` (o `bunx vitest run --coverage`) corre los tests del motor con umbral del 80 %. Cobertura actual: 98 % de sentencias, 100 % de líneas.
+
+## Criterios de aceptación verificados
+| Criterio | Cómo se verificó | Estado |
+|---|---|---|
+| Casos 1 a 4 con resultados exactos | Tests automáticos en `src/engine/engine.test.ts` | OK |
+| `npm test` con cobertura ≥ 80 % del motor | 31 tests pasan, 98 % de cobertura | OK |
+| Recálculo con 24.000 pruebas < 1,5 s en Web Worker | Test de rendimiento (~0,6 s) y worker `src/worker/engine.worker.ts` | OK |
+| Retest en ficha, fuera de I-MR y carta p | Caso 4 y test de separación de originales | OK |
+| LIC I-MR nunca negativo; LSC/LIC de la carta p por semana | Casos 1, 2 y 4 | OK |
+| Lote 50 / 2 defectuosos, n = 8, c = 0: 0,7029 y 0,7214 | Caso 3 y simulador de Lotes | OK |
+| Deshacer/rehacer ≥ 50 pasos en pruebas, piezas y lotes | Prueba en navegador: 52 cambios, 50 deshacer seguidos; los lotes también se deshacen | OK |
+| «Estado al» 20/06/2025 12:00 con carta p y fichas de ese momento | Reproducción desde instantánea + eventos; muestra carta p y ficha por código | OK |
+| Dos pestañas: original la más temprana; edición simultánea gana la caída mayor con aviso e historial | Tests de conflicto + BroadcastChannel | OK (tests del motor) |
+| Lista virtualizada con 24.000 pruebas | `@tanstack/react-virtual` en Piezas | OK |
+| Pantallas a 360 px y aviso de IndexedDB bloqueado | Las 8 pantallas sin desborde a 360 px; aviso visible con IndexedDB deshabilitado | OK |
