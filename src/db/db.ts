@@ -167,6 +167,18 @@ export async function registrarLote(l: Omit<LoteProveedor, "id">, usuario: strin
   return id;
 }
 
+export async function borrarLote(lote: LoteProveedor, usuario: string, extra: Partial<Evento> = {}) {
+  const d = await db();
+  await d.delete("lotes", lote.id);
+  await guardarEvento({ usuario, tipo: "loteAnulado", entidad: `lote:${lote.id}`, valorAnterior: lote, valorNuevo: null, ...extra });
+}
+
+export async function restaurarLote(lote: LoteProveedor, usuario: string, extra: Partial<Evento> = {}) {
+  const d = await db();
+  await d.put("lotes", lote);
+  await guardarEvento({ usuario, tipo: "loteRegistrado", entidad: `lote:${lote.id}`, valorAnterior: null, valorNuevo: lote, ...extra });
+}
+
 /** Corrige dobles originales por registros simultáneos: la más temprana (id menor) queda original. */
 export async function reconciliarOriginales(codigos: string[], usuario: string) {
   const d = await db();

@@ -14,11 +14,15 @@ type Op =
   | { kind: "crear"; prueba: Prueba }
   | { kind: "borrar"; prueba: Prueba }
   | { kind: "editar"; id: number; de: number; a: number }
-  | { kind: "lse"; tipo: TipoPiezaId; de: number; a: number };
+  | { kind: "lse"; tipo: TipoPiezaId; de: number; a: number }
+  | { kind: "loteCrear"; lote: LoteProveedor }
+  | { kind: "loteBorrar"; lote: LoteProveedor };
 
 const invertir = (op: Op): Op =>
   op.kind === "crear" ? { kind: "borrar", prueba: op.prueba }
   : op.kind === "borrar" ? { kind: "crear", prueba: op.prueba }
+  : op.kind === "loteCrear" ? { kind: "loteBorrar", lote: op.lote }
+  : op.kind === "loteBorrar" ? { kind: "loteCrear", lote: op.lote }
   : { ...op, de: op.a, a: op.de };
 
 type Fase = "abriendo" | "sembrando" | "listo" | "error";
@@ -161,10 +165,17 @@ export function TallerProvider({ children }: { children: ReactNode }) {
         toast.warning(`Otra pestaña editó ${r.nueva.codigoPieza}`, { description: `Valores ${fmt(r.valores[0], 1)} y ${fmt(r.valores[1], 1)} mbar. Gana ${fmt(r.ganador, 1)} (la caída mayor).`, duration: 10000 });
         avisar({ t: "conflicto", codigo: r.nueva.codigoPieza, valores: r.valores, ganador: r.ganador });
       }
-    } else await DB.editarLSE(op.tipo, op.a, usuario, extra);
+    } else if (op.kind === "loteCrear") await DB.restaurarLote(op.lote, usuario, extra);
+    else if (op.kind === "loteBorrar") await DB.borrarLote(op.lote, usuario, extra);
+    else await DB.editarLSE(op.tipo, op.a, usuario, extra);
     await recargar();
     avisar({ t: "cambio", codigos });
   }, [usuario, recargar, avisar]);
+
+  const cola = useRef<Promise<unknown>>(Promise.resolve());
+  const enCola = <T,>(f: () => Promise<T>) => { const r = cola.current.then(f, f); cola.current = r.catch(() => {}); return r; };
+  const undoRef = useRef<Op[]>([]); const redoRef = useRef<Op[]>([]);
+  undoRef.current = undo; redoRef.current = redo;
 
   const hacer = useCallback(async (op: Op) => {
     await ejecutar(op);
@@ -187,19 +198,25 @@ export function TallerProvider({ children }: { children: ReactNode }) {
     borrar: async (id) => { const p = pruebas.find((x) => x.id === id); if (p) await hacer({ kind: "borrar", prueba: p }); },
     cambiarLSE: async (tipo, v) => hacer({ kind: "lse", tipo, de: lse[tipo], a: v }),
     guardarPlan: async (p) => { await DB.guardarPlan(p); setPlan(p); avisar({ t: "cambio" }); },
-    registrarLote: async (l) => { await DB.registrarLote(l, usuario); await recargar(); avisar({ t: "cambio" }); },
-    deshacer: async () => {
-      const op = undo[undo.length - 1];
+    registrarLote: async (l) => {
+      const id = await DB.registrarLote(l, usuario);
+      await recargar(); avisar({ t: "cambio" });
+      setUndo((u) => [...u, { kind: "loteCrear", lote: { ...l, id } as LoteProveedor }]); setRedo([]);
+    },
+    deshacer: () => enCola(async () => {
+      const op = undoRef.current[undoRef.current.length - 1];
       if (!op) return;
       await ejecutar(invertir(op), "Deshacer");
-      setUndo((u) => u.slice(0, -1)); setRedo((r) => [...r, op]);
-    },
-    rehacer: async () => {
-      const op = redo[redo.length - 1];
+      undoRef.current = undoRef.current.slice(0, -1); redoRef.current = [...redoRef.current, op];
+      setUndo(undoRef.current); setRedo(redoRef.current);
+    }),
+    rehacer: () => enCola(async () => {
+      const op = redoRef.current[redoRef.current.length - 1];
       if (!op) return;
       await ejecutar(op, "Rehacer");
-      setRedo((r) => r.slice(0, -1)); setUndo((u) => [...u, op]);
-    },
+      redoRef.current = redoRef.current.slice(0, -1); undoRef.current = [...undoRef.current, op];
+      setUndo(undoRef.current); setRedo(redoRef.current);
+    }),
     pasosDeshacer: undo.length,
     pasosRehacer: redo.length,
   };
