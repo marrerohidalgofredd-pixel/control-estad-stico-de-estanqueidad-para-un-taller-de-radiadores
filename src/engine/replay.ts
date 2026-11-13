@@ -1,7 +1,7 @@
 import type { Prueba, TipoPiezaId } from "./types";
 import { mismoDia, MSG } from "./validation";
 
-export type TipoEvento = "semilla" | "crearPrueba" | "borrarPrueba" | "editarCaida" | "editarLSE" | "resolucionConflicto" | "loteRegistrado";
+export type TipoEvento = "semilla" | "crearPrueba" | "borrarPrueba" | "editarCaida" | "editarLSE" | "resolucionConflicto" | "loteRegistrado" | "loteAnulado";
 
 export interface Evento {
   id: number;

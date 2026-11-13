@@ -6,7 +6,9 @@ import { cargarEventos, cargarInstantaneas } from "@/db/db";
 import type { Analisis } from "@/engine/analyze";
 import { estadoAl, type Evento } from "@/engine/replay";
 import { fmt } from "@/engine/rounding";
-import { TIPOS } from "@/engine/types";
+import { TIPOS, type Prueba } from "@/engine/types";
+import { GraficoP } from "@/components/taller/Charts";
+import { ordenRegistro } from "@/engine/pieces";
 
 export const Route = createFileRoute("/historial")({
   head: () => ({
@@ -20,7 +22,7 @@ export const Route = createFileRoute("/historial")({
   component: Historial,
 });
 
-const NOMBRE: Record<Evento["tipo"], string> = { semilla: "Datos de ejemplo", crearPrueba: "Prueba registrada", borrarPrueba: "Prueba anulada", editarCaida: "Caída corregida", editarLSE: "LSE cambiada", resolucionConflicto: "Conflicto resuelto", loteRegistrado: "Lote registrado" };
+const NOMBRE: Record<Evento["tipo"], string> = { semilla: "Datos de ejemplo", crearPrueba: "Prueba registrada", borrarPrueba: "Prueba anulada", editarCaida: "Caída corregida", editarLSE: "LSE cambiada", resolucionConflicto: "Conflicto resuelto", loteRegistrado: "Lote registrado", loteAnulado: "Lote anulado" };
 
 function resumen(v: unknown): string {
   if (v === null || v === undefined) return "—";
@@ -33,7 +35,8 @@ function resumen(v: unknown): string {
 function Historial() {
   const t = useTaller();
   const [cuando, setCuando] = useState("2025-06-20T12:00");
-  const [res, setRes] = useState<{ a: Analisis; mensaje: string | null; n: number; snap: number | null; ev: number; ms: number } | null>(null);
+  const [res, setRes] = useState<{ a: Analisis; mensaje: string | null; n: number; snap: number | null; ev: number; ms: number; pruebas: Prueba[] } | null>(null);
+  const [codigo, setCodigo] = useState("");
   const [cargando, setCargando] = useState(false);
 
   async function ver() {
@@ -42,7 +45,7 @@ function Historial() {
     const [snaps, eventos] = await Promise.all([cargarInstantaneas(), cargarEventos()]);
     const s = estadoAl(snaps, eventos, T);
     const { resultado, ms } = await t.analizarEn({ pruebas: s.pruebas, lse: { ...t.lse, ...s.lse } });
-    setRes({ a: resultado, mensaje: s.mensaje, n: s.pruebas.length, snap: s.instantanea, ev: s.eventosAplicados, ms });
+    setRes({ a: resultado, mensaje: s.mensaje, n: s.pruebas.length, snap: s.instantanea, ev: s.eventosAplicados, ms, pruebas: s.pruebas });
     setCargando(false);
   }
 
@@ -73,6 +76,19 @@ function Historial() {
                 ); })}</tbody>
               </table>
             </div>
+            <h3 className="mt-4 text-xl font-semibold">Carta p a esa fecha</h3>
+            <GraficoP semanas={res.a.cartaP.semanas.slice(-26)} pBar={res.a.cartaP.pBar} />
+            <h3 className="mt-4 text-xl font-semibold">Ficha de pieza a esa fecha</h3>
+            <input className="campo mt-1 w-full sm:w-64" placeholder="Código, ej. R-01234" value={codigo} onChange={(e) => setCodigo(e.target.value.trim())} />
+            {codigo && (() => {
+              const ps = res.pruebas.filter((p) => p.codigoPieza === codigo).sort(ordenRegistro);
+              if (!ps.length) return <p className="mt-2 text-sm text-muted-foreground">Esa pieza no tenía pruebas en ese momento.</p>;
+              return (
+                <ul className="mt-2 divide-y divide-border rounded border border-border text-sm">
+                  {ps.map((p, i) => <li key={p.id} className="flex justify-between gap-2 px-3 py-1.5"><span>{i === 0 ? "Original" : `Retest ${i}`} · {new Date(p.fechaHora).toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short" })}</span><b>{fmt(p.caidaMbar, 1)} mbar</b></li>)}
+                </ul>
+              );
+            })()}
           </div>
         )}
       </div>
